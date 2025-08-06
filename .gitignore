@@ -37,12 +37,21 @@ Thumbs.db
 /gopherevals
 /main
 /simple_eval
-/coverage.out
+
+# Coverage files
+coverage.out
+coverage_new.out
+coverage*.out
+coverage.html
+*.html
 
 # Result files
+*_results.json
 *.json
 !examples/**/*.json
 !examples/**/*.jsonl
+!go.mod
+!go.sum
 
 # Temporary files
 *.tmp
