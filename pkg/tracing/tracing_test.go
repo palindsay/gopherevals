@@ -487,34 +487,34 @@ func TestTracingIntegration(t *testing.T) {
 	}
 
 	ctx := context.Background()
-	
+
 	// Start evaluation run
 	ctx, evalSpan := StartEvaluationRun(ctx, "test-dataset", "test-model")
-	
+
 	// Start test case
 	ctx, testSpan := StartTestCase(ctx, "test-1", "What is 2+2?")
-	
+
 	// Start LLM call
 	messages := []map[string]string{
 		{"role": "user", "content": "What is 2+2?"},
 	}
 	ctx, llmSpan := StartLLMCall(ctx, "gpt-3.5-turbo", messages)
-	
+
 	// End LLM call with results
 	EndLLMCall(llmSpan, "4", 10, 1)
-	
+
 	// Start evaluator
 	ctx, evalSpan2 := StartEvaluatorRun(ctx, "exact_match")
-	
+
 	// End evaluator
 	EndEvaluatorRun(evalSpan2, 1.0, "Perfect match", true)
-	
+
 	// End test case
 	testSpan.End()
-	
+
 	// End evaluation run
 	evalSpan.End()
-	
+
 	t.Log("Tracing integration test completed successfully")
 }
 
@@ -523,7 +523,7 @@ func TestNilSpanHandling(t *testing.T) {
 	EndLLMCall(nil, "output", 10, 5)
 	EndEvaluatorRun(nil, 0.5, "explanation", false)
 	RecordError(nil, errors.New("test error"))
-	
+
 	t.Log("Nil span handling test completed")
 }
 
@@ -533,20 +533,20 @@ func TestEmptyInputsHandling(t *testing.T) {
 	tracer = otel.Tracer("test")
 
 	ctx := context.Background()
-	
+
 	// Test empty strings
 	_, span := StartEvaluationRun(ctx, "", "")
 	span.End()
-	
+
 	_, span = StartTestCase(ctx, "", "")
 	span.End()
-	
+
 	_, span = StartLLMCall(ctx, "", []map[string]string{})
 	span.End()
-	
+
 	_, span = StartEvaluatorRun(ctx, "")
 	span.End()
-	
+
 	t.Log("Empty inputs handling test completed")
 }
 
@@ -554,16 +554,16 @@ func TestLargeAttributeValues(t *testing.T) {
 	// Test with very large attribute values that require truncation
 	largeInput := strings.Repeat("a", DefaultTruncationLimit*2)
 	largeOutput := strings.Repeat("b", DefaultTruncationLimit*2)
-	
+
 	attrs := CreateEvaluationAttributes("dataset", "model", "test", largeInput, largeOutput)
-	
+
 	for _, attr := range attrs {
 		value := attr.Value.AsString()
 		if len(value) > DefaultTruncationLimit+3 {
 			t.Errorf("Attribute value not properly truncated: length %d", len(value))
 		}
 	}
-	
+
 	t.Log("Large attribute values test completed")
 }
 
@@ -571,14 +571,14 @@ func TestSpecialCharactersInAttributes(t *testing.T) {
 	// Test with special characters and unicode
 	specialInput := "Hello 世界! 🌍 \n\t\"quotes\" & <xml/>"
 	specialOutput := "Response with émojis 🎉 and ñoñó characters"
-	
+
 	attrs := CreateEvaluationAttributes("dataset", "model", "test", specialInput, specialOutput)
-	
+
 	// Verify attributes are created without errors
 	if len(attrs) != 5 {
 		t.Errorf("Expected 5 attributes with special characters, got %d", len(attrs))
 	}
-	
+
 	// Check that JSON marshaling works
 	inputJSON := ""
 	for _, attr := range attrs {
@@ -587,11 +587,11 @@ func TestSpecialCharactersInAttributes(t *testing.T) {
 			break
 		}
 	}
-	
+
 	if !strings.Contains(inputJSON, "世界") {
 		t.Error("Unicode characters should be preserved in attributes")
 	}
-	
+
 	t.Log("Special characters in attributes test completed")
 }
 
@@ -603,17 +603,17 @@ func TestConcurrentTracingOperations(t *testing.T) {
 	ctx := context.Background()
 	const numGoroutines = 20
 	done := make(chan bool, numGoroutines)
-	
+
 	for i := 0; i < numGoroutines; i++ {
 		go func(id int) {
 			defer func() { done <- true }()
-			
+
 			// Create spans concurrently
 			_, span1 := StartEvaluationRun(ctx, "concurrent-dataset", "concurrent-model")
 			_, span2 := StartTestCase(ctx, fmt.Sprintf("test-%d", id), "concurrent input")
 			_, span3 := StartLLMCall(ctx, "concurrent-model", []map[string]string{})
 			_, span4 := StartEvaluatorRun(ctx, "concurrent-evaluator")
-			
+
 			// End spans
 			span4.End()
 			span3.End()
@@ -621,12 +621,12 @@ func TestConcurrentTracingOperations(t *testing.T) {
 			span1.End()
 		}(i)
 	}
-	
+
 	// Wait for all goroutines
 	for i := 0; i < numGoroutines; i++ {
 		<-done
 	}
-	
+
 	t.Log("Concurrent tracing operations test completed")
 }
 
@@ -642,11 +642,11 @@ func TestAttributeTypes(t *testing.T) {
 		{"float", 3.14159, 2.71828},
 		{"bool", true, false},
 	}
-	
+
 	for _, tc := range testCases {
 		t.Run(tc.name, func(t *testing.T) {
 			attrs := CreateLLMAttributes("model", tc.input, tc.output, 10, 5)
-			
+
 			// Verify attributes were created
 			if len(attrs) < 4 { // At least model_name, usage tokens
 				t.Errorf("Expected at least 4 attributes, got %d", len(attrs))
@@ -662,7 +662,7 @@ func TestErrorRecordingWithDetails(t *testing.T) {
 
 	ctx := context.Background()
 	_, span := tracer.Start(ctx, "error-test")
-	
+
 	// Test different error types
 	testErrors := []error{
 		errors.New("simple error"),
@@ -670,13 +670,13 @@ func TestErrorRecordingWithDetails(t *testing.T) {
 		context.DeadlineExceeded,
 		context.Canceled,
 	}
-	
+
 	for _, err := range testErrors {
 		RecordError(span, err)
 	}
-	
+
 	span.End()
-	
+
 	t.Log("Error recording with details test completed")
 }
 
@@ -686,12 +686,12 @@ func TestTracingCleanup(t *testing.T) {
 	if err != nil {
 		t.Skipf("InitTracer failed (expected in test environment): %v", err)
 	}
-	
+
 	err = InitTracer("cleanup-test-2", "")
 	if err != nil {
 		t.Skipf("InitTracer failed (expected in test environment): %v", err)
 	}
-	
+
 	t.Log("Tracing cleanup test completed")
 }
 
@@ -700,9 +700,9 @@ func BenchmarkStartEndSpan(b *testing.B) {
 	tp := sdktrace.NewTracerProvider()
 	otel.SetTracerProvider(tp)
 	tracer = otel.Tracer("benchmark")
-	
+
 	ctx := context.Background()
-	
+
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
 		_, span := StartEvaluationRun(ctx, "benchmark-dataset", "benchmark-model")
@@ -719,10 +719,9 @@ func BenchmarkAttributeCreation(b *testing.B) {
 
 func BenchmarkTruncation(b *testing.B) {
 	longString := strings.Repeat("a", DefaultTruncationLimit*2)
-	
+
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
 		truncateString(longString, DefaultTruncationLimit)
 	}
 }
-

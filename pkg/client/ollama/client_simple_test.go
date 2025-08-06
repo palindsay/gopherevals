@@ -128,7 +128,7 @@ func TestClient_ValidateConfig_Simple(t *testing.T) {
 			client := &Client{
 				config: tt.config,
 			}
-			
+
 			err := client.ValidateConfig()
 			if tt.wantErr {
 				if err == nil {
@@ -157,7 +157,7 @@ func TestClient_GetModelInfo_Simple(t *testing.T) {
 	}
 
 	info := client.GetModelInfo()
-	
+
 	if info.Provider != "ollama" {
 		t.Errorf("GetModelInfo() Provider = %v, want ollama", info.Provider)
 	}
@@ -167,7 +167,7 @@ func TestClient_GetModelInfo_Simple(t *testing.T) {
 	if info.Type != "chat" {
 		t.Errorf("GetModelInfo() Type = %v, want chat", info.Type)
 	}
-	
+
 	// Check capabilities
 	hasChat := false
 	hasLocalInference := false
