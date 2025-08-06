@@ -47,11 +47,13 @@ coverage.html
 
 # Result files
 *_results.json
+results.json
 *.json
 !examples/**/*.json
 !examples/**/*.jsonl
 !go.mod
 !go.sum
+!package.json
 
 # Temporary files
 *.tmp
