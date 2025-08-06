@@ -1,0 +1,10 @@
+{"id": "json_1", "input": "Generate a JSON object representing a person with name, age, and email", "context": {"format": "json", "required_fields": ["name", "age", "email"]}}
+{"id": "json_2", "input": "Create a JSON array of 3 colors", "context": {"format": "json", "type": "array"}}
+{"id": "json_3", "input": "Generate JSON for a book with title, author, and publication year", "context": {"format": "json", "required_fields": ["title", "author", "year"]}}
+{"id": "json_4", "input": "Create a JSON object for a product with id, name, price, and availability", "context": {"format": "json", "required_fields": ["id", "name", "price", "available"]}}
+{"id": "json_5", "input": "Generate nested JSON representing a company with departments and employees", "context": {"format": "json", "structure": "nested"}}
+{"id": "json_6", "input": "Create JSON for a simple API response with status and message", "context": {"format": "json", "api_response": true}}
+{"id": "json_7", "input": "Generate JSON array of objects representing menu items", "context": {"format": "json", "type": "array_of_objects"}}
+{"id": "json_8", "input": "Create JSON configuration object with database settings", "context": {"format": "json", "config_type": "database"}}
+{"id": "json_9", "input": "Generate JSON for a weather report with temperature, humidity, and conditions", "context": {"format": "json", "domain": "weather"}}
+{"id": "json_10", "input": "Create empty JSON object", "expected_output": "{}", "context": {"format": "json", "empty": true}}

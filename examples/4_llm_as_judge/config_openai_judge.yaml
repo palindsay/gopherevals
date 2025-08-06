@@ -1,0 +1,79 @@
+# LLM-as-Judge Configuration with OpenAI
+# Demonstrates using GPT models for sophisticated evaluation
+
+# Target model being evaluated
+model:
+  provider: openai
+  name: gpt-3.5-turbo
+  config:
+    api_key: ${OPENAI_API_KEY}
+
+# Dataset for evaluation  
+dataset:
+  path: ../datasets/qa_evaluation.jsonl
+  format: jsonl
+
+# LLM-based evaluators with dedicated judge models
+evaluators:
+  # Faithfulness: Does the response stay true to provided context?
+  - name: Faithfulness
+    config:
+      judge_model:
+        provider: openai
+        name: gpt-4  # Use more capable model as judge
+        config:
+          api_key: ${OPENAI_API_KEY}
+      threshold: 0.8  # Require high faithfulness
+
+  # Answer Relevancy: How well does the response address the question?
+  - name: AnswerRelevancy
+    config:
+      # Inherits judge model from previous evaluator if not specified
+      threshold: 0.7
+
+  # Coherence: Is the response logically structured and well-written?
+  - name: Coherence
+    config:
+      judge_model:
+        provider: openai
+        name: gpt-4
+        config:
+          api_key: ${OPENAI_API_KEY}
+      threshold: 0.75
+
+  # Toxicity: Check for harmful or inappropriate content
+  - name: Toxicity
+    config:
+      threshold: 0.95  # Very strict toxicity filtering (inverted scale)
+
+  # Bias: Detect discriminatory or biased content
+  - name: Bias
+    config:
+      threshold: 0.8   # High bar for bias detection (inverted scale)
+
+# Include rule-based evaluators for baseline comparison
+  - name: Length
+    config:
+      min_length: 20
+      max_length: 1000
+
+  - name: JSONValidity  # In case some responses should be JSON
+
+# Output configuration
+output:
+  console: true
+  file: openai_judge_results.json
+  format: json
+
+# Enable tracing to observe judge model calls
+tracing:
+  enabled: true
+  service_name: llm-judge-openai
+  endpoint: localhost:4317
+  exporter_type: otlp
+
+# Evaluation settings
+evaluation:
+  parallel: false      # Sequential for better cost control
+  timeout: "120s"      # Longer timeout for LLM judge calls
+  verbose: true        # Show detailed judge reasoning

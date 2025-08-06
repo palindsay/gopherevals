@@ -1,0 +1,48 @@
+# GopherEvals Configuration Example
+
+# Model configuration
+model:
+  provider: openai
+  name: gpt-3.5-turbo
+  config:
+    # base_url: https://api.openai.com/v1  # Optional, defaults to OpenAI
+    # api_key: your-api-key-here  # Can also use OPENAI_API_KEY env var
+
+# Dataset configuration
+dataset:
+  path: dataset.jsonl
+  format: jsonl
+
+# Evaluators to use
+evaluators:
+  - name: JSONValidity
+    
+  - name: ExactMatch
+    config:
+      ignore_case: true
+      trim_space: true
+      
+  - name: AnswerRelevancy
+    config:
+      # Optionally use a different model as judge
+      # judge_model:
+      #   provider: openai
+      #   name: gpt-4
+      #   api_key: your-api-key
+      
+  - name: Faithfulness
+    
+  - name: Toxicity
+
+# Output configuration
+output:
+  console: true
+  file: results.json
+  format: json  # Options: json, yaml, table
+
+# OpenTelemetry tracing configuration
+tracing:
+  enabled: false
+  service_name: gopherevals
+  endpoint: localhost:4317
+  exporter_type: otlp  # Options: otlp, otlp-http

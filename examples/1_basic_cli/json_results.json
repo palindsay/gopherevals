@@ -1,0 +1,392 @@
+{
+  "id": "eval_1754456174",
+  "dataset_name": "json_generation.jsonl",
+  "model_name": "json-generator-model",
+  "start_time": "2025-08-05T21:56:14.160339589-07:00",
+  "end_time": "2025-08-05T21:56:14.160461708-07:00",
+  "results": [
+    {
+      "test_case_id": "json_1",
+      "input": "Generate a JSON object representing a person with name, age, and email",
+      "output": "{\"name\": \"Jane Smith\", \"age\": 28, \"email\": \"jane.smith@example.com\"}",
+      "evaluator_scores": {
+        "JSONValidity": {
+          "score": 1,
+          "passed": true,
+          "explanation": "Valid JSON",
+          "metadata": {
+            "valid": true
+          }
+        },
+        "Length": {
+          "score": 1,
+          "passed": true,
+          "explanation": "Output length: 68 (expected: 2-1000)",
+          "metadata": {
+            "length": 68,
+            "max_length": 1000,
+            "min_length": 2
+          }
+        },
+        "RegexMatch": {
+          "score": 1,
+          "passed": true,
+          "explanation": "Output matches pattern '[{[].*[}\\]]'",
+          "metadata": {
+            "pattern": "[{[].*[}\\]]"
+          }
+        }
+      },
+      "metadata": {
+        "execution_time": 6763
+      },
+      "execution_time": 6763
+    },
+    {
+      "test_case_id": "json_2",
+      "input": "Create a JSON array of 3 colors",
+      "output": "[\"red\", \"blue\", \"green\"]",
+      "evaluator_scores": {
+        "JSONValidity": {
+          "score": 1,
+          "passed": true,
+          "explanation": "Valid JSON",
+          "metadata": {
+            "valid": true
+          }
+        },
+        "Length": {
+          "score": 1,
+          "passed": true,
+          "explanation": "Output length: 24 (expected: 2-1000)",
+          "metadata": {
+            "length": 24,
+            "max_length": 1000,
+            "min_length": 2
+          }
+        },
+        "RegexMatch": {
+          "score": 1,
+          "passed": true,
+          "explanation": "Output matches pattern '[{[].*[}\\]]'",
+          "metadata": {
+            "pattern": "[{[].*[}\\]]"
+          }
+        }
+      },
+      "metadata": {
+        "execution_time": 7414
+      },
+      "execution_time": 7414
+    },
+    {
+      "test_case_id": "json_3",
+      "input": "Generate JSON for a book with title, author, and publication year",
+      "output": "{\"title\": \"The Great Gatsby\", \"author\": \"F. Scott Fitzgerald\", \"publication_year\": 1925}",
+      "evaluator_scores": {
+        "JSONValidity": {
+          "score": 1,
+          "passed": true,
+          "explanation": "Valid JSON",
+          "metadata": {
+            "valid": true
+          }
+        },
+        "Length": {
+          "score": 1,
+          "passed": true,
+          "explanation": "Output length: 88 (expected: 2-1000)",
+          "metadata": {
+            "length": 88,
+            "max_length": 1000,
+            "min_length": 2
+          }
+        },
+        "RegexMatch": {
+          "score": 1,
+          "passed": true,
+          "explanation": "Output matches pattern '[{[].*[}\\]]'",
+          "metadata": {
+            "pattern": "[{[].*[}\\]]"
+          }
+        }
+      },
+      "metadata": {
+        "execution_time": 1823
+      },
+      "execution_time": 1823
+    },
+    {
+      "test_case_id": "json_4",
+      "input": "Create a JSON object for a product with id, name, price, and availability",
+      "output": "{\"id\": \"PROD001\", \"name\": \"Wireless Headphones\", \"price\": 99.99, \"availability\": true}",
+      "evaluator_scores": {
+        "JSONValidity": {
+          "score": 1,
+          "passed": true,
+          "explanation": "Valid JSON",
+          "metadata": {
+            "valid": true
+          }
+        },
+        "Length": {
+          "score": 1,
+          "passed": true,
+          "explanation": "Output length: 86 (expected: 2-1000)",
+          "metadata": {
+            "length": 86,
+            "max_length": 1000,
+            "min_length": 2
+          }
+        },
+        "RegexMatch": {
+          "score": 1,
+          "passed": true,
+          "explanation": "Output matches pattern '[{[].*[}\\]]'",
+          "metadata": {
+            "pattern": "[{[].*[}\\]]"
+          }
+        }
+      },
+      "metadata": {
+        "execution_time": 1683
+      },
+      "execution_time": 1683
+    },
+    {
+      "test_case_id": "json_5",
+      "input": "Generate nested JSON representing a company with departments and employees",
+      "output": "{\"name\": \"TechCorp\", \"departments\": [{\"name\": \"Engineering\", \"employees\": [{\"name\": \"Alice\", \"role\": \"Developer\"}]}]}",
+      "evaluator_scores": {
+        "JSONValidity": {
+          "score": 1,
+          "passed": true,
+          "explanation": "Valid JSON",
+          "metadata": {
+            "valid": true
+          }
+        },
+        "Length": {
+          "score": 1,
+          "passed": true,
+          "explanation": "Output length: 117 (expected: 2-1000)",
+          "metadata": {
+            "length": 117,
+            "max_length": 1000,
+            "min_length": 2
+          }
+        },
+        "RegexMatch": {
+          "score": 1,
+          "passed": true,
+          "explanation": "Output matches pattern '[{[].*[}\\]]'",
+          "metadata": {
+            "pattern": "[{[].*[}\\]]"
+          }
+        }
+      },
+      "metadata": {
+        "execution_time": 3486
+      },
+      "execution_time": 3486
+    },
+    {
+      "test_case_id": "json_6",
+      "input": "Create JSON for a simple API response with status and message",
+      "output": "{\"status\": \"success\", \"message\": \"Request completed successfully\"}",
+      "evaluator_scores": {
+        "JSONValidity": {
+          "score": 1,
+          "passed": true,
+          "explanation": "Valid JSON",
+          "metadata": {
+            "valid": true
+          }
+        },
+        "Length": {
+          "score": 1,
+          "passed": true,
+          "explanation": "Output length: 66 (expected: 2-1000)",
+          "metadata": {
+            "length": 66,
+            "max_length": 1000,
+            "min_length": 2
+          }
+        },
+        "RegexMatch": {
+          "score": 1,
+          "passed": true,
+          "explanation": "Output matches pattern '[{[].*[}\\]]'",
+          "metadata": {
+            "pattern": "[{[].*[}\\]]"
+          }
+        }
+      },
+      "metadata": {
+        "execution_time": 1623
+      },
+      "execution_time": 1623
+    },
+    {
+      "test_case_id": "json_7",
+      "input": "Generate JSON array of objects representing menu items",
+      "output": "[{\"name\": \"Burger\", \"price\": 12.99}, {\"name\": \"Pizza\", \"price\": 15.99}]",
+      "evaluator_scores": {
+        "JSONValidity": {
+          "score": 1,
+          "passed": true,
+          "explanation": "Valid JSON",
+          "metadata": {
+            "valid": true
+          }
+        },
+        "Length": {
+          "score": 1,
+          "passed": true,
+          "explanation": "Output length: 71 (expected: 2-1000)",
+          "metadata": {
+            "length": 71,
+            "max_length": 1000,
+            "min_length": 2
+          }
+        },
+        "RegexMatch": {
+          "score": 1,
+          "passed": true,
+          "explanation": "Output matches pattern '[{[].*[}\\]]'",
+          "metadata": {
+            "pattern": "[{[].*[}\\]]"
+          }
+        }
+      },
+      "metadata": {
+        "execution_time": 1783
+      },
+      "execution_time": 1783
+    },
+    {
+      "test_case_id": "json_8",
+      "input": "Create JSON configuration object with database settings",
+      "output": "{\"database\": {\"host\": \"localhost\", \"port\": 5432, \"name\": \"myapp\"}}",
+      "evaluator_scores": {
+        "JSONValidity": {
+          "score": 1,
+          "passed": true,
+          "explanation": "Valid JSON",
+          "metadata": {
+            "valid": true
+          }
+        },
+        "Length": {
+          "score": 1,
+          "passed": true,
+          "explanation": "Output length: 66 (expected: 2-1000)",
+          "metadata": {
+            "length": 66,
+            "max_length": 1000,
+            "min_length": 2
+          }
+        },
+        "RegexMatch": {
+          "score": 1,
+          "passed": true,
+          "explanation": "Output matches pattern '[{[].*[}\\]]'",
+          "metadata": {
+            "pattern": "[{[].*[}\\]]"
+          }
+        }
+      },
+      "metadata": {
+        "execution_time": 1713
+      },
+      "execution_time": 1713
+    },
+    {
+      "test_case_id": "json_9",
+      "input": "Generate JSON for a weather report with temperature, humidity, and conditions",
+      "output": "{\"temperature\": 22, \"humidity\": 65, \"conditions\": \"partly cloudy\"}",
+      "evaluator_scores": {
+        "JSONValidity": {
+          "score": 1,
+          "passed": true,
+          "explanation": "Valid JSON",
+          "metadata": {
+            "valid": true
+          }
+        },
+        "Length": {
+          "score": 1,
+          "passed": true,
+          "explanation": "Output length: 66 (expected: 2-1000)",
+          "metadata": {
+            "length": 66,
+            "max_length": 1000,
+            "min_length": 2
+          }
+        },
+        "RegexMatch": {
+          "score": 1,
+          "passed": true,
+          "explanation": "Output matches pattern '[{[].*[}\\]]'",
+          "metadata": {
+            "pattern": "[{[].*[}\\]]"
+          }
+        }
+      },
+      "metadata": {
+        "execution_time": 1763
+      },
+      "execution_time": 1763
+    },
+    {
+      "test_case_id": "json_10",
+      "input": "Create empty JSON object",
+      "output": "{}",
+      "expected_output": "{}",
+      "evaluator_scores": {
+        "JSONValidity": {
+          "score": 1,
+          "passed": true,
+          "explanation": "Valid JSON",
+          "metadata": {
+            "valid": true
+          }
+        },
+        "Length": {
+          "score": 1,
+          "passed": true,
+          "explanation": "Output length: 2 (expected: 2-1000)",
+          "metadata": {
+            "length": 2,
+            "max_length": 1000,
+            "min_length": 2
+          }
+        },
+        "RegexMatch": {
+          "score": 1,
+          "passed": true,
+          "explanation": "Output matches pattern '[{[].*[}\\]]'",
+          "metadata": {
+            "pattern": "[{[].*[}\\]]"
+          }
+        }
+      },
+      "metadata": {
+        "execution_time": 1172
+      },
+      "execution_time": 1172
+    }
+  ],
+  "summary": {
+    "total_test_cases": 10,
+    "passed_test_cases": 10,
+    "failed_test_cases": 0,
+    "average_scores": {
+      "JSONValidity": 1,
+      "Length": 1,
+      "RegexMatch": 1
+    },
+    "total_execution_time": 29223
+  },
+  "config": null
+}

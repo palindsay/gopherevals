@@ -1,0 +1,82 @@
+{
+  "id": "eval_1754456179",
+  "dataset_name": "math_domain",
+  "model_name": "simple-mock-model",
+  "start_time": "2025-08-05T21:56:19.192711158-07:00",
+  "end_time": "2025-08-05T21:56:19.213036133-07:00",
+  "results": [
+    {
+      "test_case_id": "math_1",
+      "input": "What is 5 + 5?",
+      "output": "10",
+      "expected_output": "10",
+      "evaluator_scores": {
+        "ExactMatch": {
+          "score": 1,
+          "passed": true,
+          "explanation": "Output matches expected",
+          "metadata": {
+            "actual_length": 2,
+            "expected_length": 2
+          }
+        },
+        "Length": {
+          "score": 1,
+          "passed": true,
+          "explanation": "Output length: 2 (expected: 1-10)",
+          "metadata": {
+            "length": 2,
+            "max_length": 10,
+            "min_length": 1
+          }
+        }
+      },
+      "metadata": {
+        "execution_time": 10163996
+      },
+      "execution_time": 10163996
+    },
+    {
+      "test_case_id": "math_2",
+      "input": "What is 3 * 7?",
+      "output": "21",
+      "expected_output": "21",
+      "evaluator_scores": {
+        "ExactMatch": {
+          "score": 1,
+          "passed": true,
+          "explanation": "Output matches expected",
+          "metadata": {
+            "actual_length": 2,
+            "expected_length": 2
+          }
+        },
+        "Length": {
+          "score": 1,
+          "passed": true,
+          "explanation": "Output length: 2 (expected: 1-10)",
+          "metadata": {
+            "length": 2,
+            "max_length": 10,
+            "min_length": 1
+          }
+        }
+      },
+      "metadata": {
+        "execution_time": 10145181
+      },
+      "execution_time": 10145181
+    }
+  ],
+  "summary": {
+    "total_test_cases": 2,
+    "passed_test_cases": 2,
+    "failed_test_cases": 0,
+    "average_scores": {
+      "ExactMatch": 1,
+      "Length": 1
+    },
+    "total_execution_time": 20309177
+  },
+  "config": null
+}

@@ -1,0 +1,134 @@
+{
+  "id": "eval_1754456179",
+  "dataset_name": "basic_programmatic_test",
+  "model_name": "simple-mock-model",
+  "start_time": "2025-08-05T21:56:19.070607637-07:00",
+  "end_time": "2025-08-05T21:56:19.101106757-07:00",
+  "results": [
+    {
+      "test_case_id": "test_1",
+      "input": "What is 2 + 2?",
+      "output": "4",
+      "expected_output": "4",
+      "evaluator_scores": {
+        "ExactMatch": {
+          "score": 1,
+          "passed": true,
+          "explanation": "Output matches expected",
+          "metadata": {
+            "actual_length": 1,
+            "expected_length": 1
+          }
+        },
+        "JSONValidity": {
+          "score": 1,
+          "passed": true,
+          "explanation": "Valid JSON",
+          "metadata": {
+            "valid": true
+          }
+        },
+        "Length": {
+          "score": 1,
+          "passed": true,
+          "explanation": "Output length: 1 (expected: 1-100)",
+          "metadata": {
+            "length": 1,
+            "max_length": 100,
+            "min_length": 1
+          }
+        }
+      },
+      "metadata": {
+        "execution_time": 10161711
+      },
+      "execution_time": 10161711
+    },
+    {
+      "test_case_id": "test_2",
+      "input": "What is 5 * 3?",
+      "output": "15",
+      "expected_output": "15",
+      "evaluator_scores": {
+        "ExactMatch": {
+          "score": 1,
+          "passed": true,
+          "explanation": "Output matches expected",
+          "metadata": {
+            "actual_length": 2,
+            "expected_length": 2
+          }
+        },
+        "JSONValidity": {
+          "score": 1,
+          "passed": true,
+          "explanation": "Valid JSON",
+          "metadata": {
+            "valid": true
+          }
+        },
+        "Length": {
+          "score": 1,
+          "passed": true,
+          "explanation": "Output length: 2 (expected: 1-100)",
+          "metadata": {
+            "length": 2,
+            "max_length": 100,
+            "min_length": 1
+          }
+        }
+      },
+      "metadata": {
+        "execution_time": 10124241
+      },
+      "execution_time": 10124241
+    },
+    {
+      "test_case_id": "test_3",
+      "input": "Generate JSON with name field",
+      "output": "{\"name\": \"example\"}",
+      "evaluator_scores": {
+        "ExactMatch": {
+          "score": 0,
+          "passed": false,
+          "explanation": "No expected output provided",
+          "metadata": {}
+        },
+        "JSONValidity": {
+          "score": 1,
+          "passed": true,
+          "explanation": "Valid JSON",
+          "metadata": {
+            "valid": true
+          }
+        },
+        "Length": {
+          "score": 1,
+          "passed": true,
+          "explanation": "Output length: 19 (expected: 1-100)",
+          "metadata": {
+            "length": 19,
+            "max_length": 100,
+            "min_length": 1
+          }
+        }
+      },
+      "metadata": {
+        "execution_time": 10148997
+      },
+      "execution_time": 10148997
+    }
+  ],
+  "summary": {
+    "total_test_cases": 3,
+    "passed_test_cases": 2,
+    "failed_test_cases": 1,
+    "average_scores": {
+      "ExactMatch": 0.6666666666666666,
+      "JSONValidity": 1,
+      "Length": 1
+    },
+    "total_execution_time": 30434949
+  },
+  "config": null
+}

@@ -1,0 +1,82 @@
+{
+  "id": "eval_1754456179",
+  "dataset_name": "text_domain",
+  "model_name": "simple-mock-model",
+  "start_time": "2025-08-05T21:56:19.233473439-07:00",
+  "end_time": "2025-08-05T21:56:19.253788096-07:00",
+  "results": [
+    {
+      "test_case_id": "text_1",
+      "input": "Write hello in Spanish",
+      "output": "hola",
+      "expected_output": "hola",
+      "evaluator_scores": {
+        "ExactMatch": {
+          "score": 1,
+          "passed": true,
+          "explanation": "Output matches expected",
+          "metadata": {
+            "actual_length": 4,
+            "expected_length": 4
+          }
+        },
+        "Length": {
+          "score": 1,
+          "passed": true,
+          "explanation": "Output length: 4 (expected: 1-50)",
+          "metadata": {
+            "length": 4,
+            "max_length": 50,
+            "min_length": 1
+          }
+        }
+      },
+      "metadata": {
+        "execution_time": 10150660
+      },
+      "execution_time": 10150660
+    },
+    {
+      "test_case_id": "text_2",
+      "input": "Say goodbye in French",
+      "output": "au revoir",
+      "expected_output": "au revoir",
+      "evaluator_scores": {
+        "ExactMatch": {
+          "score": 1,
+          "passed": true,
+          "explanation": "Output matches expected",
+          "metadata": {
+            "actual_length": 9,
+            "expected_length": 9
+          }
+        },
+        "Length": {
+          "score": 1,
+          "passed": true,
+          "explanation": "Output length: 9 (expected: 1-50)",
+          "metadata": {
+            "length": 9,
+            "max_length": 50,
+            "min_length": 1
+          }
+        }
+      },
+      "metadata": {
+        "execution_time": 10143908
+      },
+      "execution_time": 10143908
+    }
+  ],
+  "summary": {
+    "total_test_cases": 2,
+    "passed_test_cases": 2,
+    "failed_test_cases": 0,
+    "average_scores": {
+      "ExactMatch": 1,
+      "Length": 1
+    },
+    "total_execution_time": 20294568
+  },
+  "config": null
+}

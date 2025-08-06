@@ -1,0 +1,33 @@
+# JSON Generation Evaluation Configuration
+# Demonstrates JSON validity checking and pattern matching
+
+model:
+  provider: mock
+  name: json-generator-model
+
+dataset:
+  path: ../datasets/json_generation.jsonl
+  format: jsonl
+
+evaluators:
+  # Primary evaluator: Ensure output is valid JSON
+  - name: JSONValidity
+
+  # Secondary check: Ensure reasonable response length
+  - name: Length
+    config:
+      min_length: 2          # At minimum: "{}"
+      max_length: 1000       # Reasonable upper bound
+
+  # Pattern check: Look for common JSON structures
+  - name: RegexMatch
+    config:
+      pattern: '[{[].*[}\]]'   # Contains JSON brackets/braces
+
+output:
+  console: true
+  file: json_results.json
+  format: json
+
+tracing:
+  enabled: false
