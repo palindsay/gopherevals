@@ -1,0 +1,45 @@
+# GopherEvals Configuration for LM Studio
+
+model:
+  provider: lmstudio
+  config:
+    base_url: http://localhost:1234
+    model: lm-studio  # LM Studio typically loads one model at a time
+    max_tokens: 1000
+    temperature: 0.7
+    top_p: 0.9
+    # LM Studio specific parameters
+    repeat_penalty: 1.1
+    top_k: 40
+    min_p: 0.05
+    typical_p: 1.0
+    mirostat_mode: 0
+    # Hardware optimization
+    context_length: 2048
+    gpu_layers: -1  # Use all available GPU layers
+
+dataset:
+  path: ../dataset.jsonl
+  format: jsonl
+
+evaluators:
+  - name: ExactMatch
+    config:
+      ignore_case: true
+      trim_space: true
+      
+  - name: Length
+    config:
+      min_length: 1
+      max_length: 400
+      
+  - name: JSONValidity
+
+output:
+  console: true
+  file: lmstudio_results.json
+  format: json
+
+tracing:
+  enabled: false
+  service_name: gopherevals-lmstudio

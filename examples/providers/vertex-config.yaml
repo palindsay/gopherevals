@@ -1,0 +1,29 @@
+# GopherEvals Configuration for Google Vertex AI
+
+model:
+  provider: vertex  # Alias for gemini with vertex settings
+  config:
+    use_vertex: true
+    project_id: ${GOOGLE_CLOUD_PROJECT}  # Set your project ID in environment
+    location: us-central1
+    model: gemini-pro
+    max_tokens: 1000
+    temperature: 0.9
+
+dataset:
+  path: ../dataset.jsonl
+  format: jsonl
+
+evaluators:
+  - name: JSONValidity
+  - name: ExactMatch
+  - name: Length
+
+output:
+  console: true
+  file: vertex_results.json
+  format: json
+
+tracing:
+  enabled: false
+  service_name: gopherevals-vertex

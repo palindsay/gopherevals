@@ -150,6 +150,10 @@ func StartLLMCall(ctx context.Context, modelName string, messages interface{}) (
 
 // EndLLMCall adds output and usage information to an LLM span
 func EndLLMCall(span trace.Span, output string, promptTokens, completionTokens int) {
+	if span == nil {
+		return
+	}
+	
 	outputJSON, _ := json.Marshal(map[string]string{"content": output})
 
 	span.SetAttributes(
@@ -171,6 +175,10 @@ func StartEvaluatorRun(ctx context.Context, evaluatorName string) (context.Conte
 
 // EndEvaluatorRun adds evaluation results to an evaluator span
 func EndEvaluatorRun(span trace.Span, score float64, explanation string, passed bool) {
+	if span == nil {
+		return
+	}
+	
 	span.SetAttributes(
 		attribute.Float64("evaluation.metric.value", score),
 		attribute.String("evaluation.metric.explanation", explanation),
@@ -180,6 +188,10 @@ func EndEvaluatorRun(span trace.Span, score float64, explanation string, passed 
 
 // RecordError records an error on a span
 func RecordError(span trace.Span, err error) {
+	if span == nil {
+		return
+	}
+	
 	span.RecordError(err)
 	span.SetAttributes(
 		attribute.String("error.message", err.Error()),

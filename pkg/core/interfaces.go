@@ -28,6 +28,15 @@ type Model interface {
 	GetModelName() string
 }
 
+// ModelInfo provides metadata about a model
+type ModelInfo struct {
+	Provider     string   `json:"provider"`     // Provider name (e.g., "openai", "anthropic")
+	Name         string   `json:"name"`         // Model name (e.g., "gpt-4", "claude-3-sonnet")
+	Type         string   `json:"type"`         // Model type (e.g., "chat", "completion")
+	MaxTokens    int      `json:"max_tokens"`   // Maximum tokens supported
+	Capabilities []string `json:"capabilities"` // Supported capabilities
+}
+
 // Message represents a single message in a conversation
 type Message struct {
 	Role    string `json:"role"` // "system", "user", "assistant"
@@ -108,8 +117,8 @@ type Config struct {
 
 // ModelConfig specifies the model configuration
 type ModelConfig struct {
-	Provider string                 `yaml:"provider"` // "openai", "bedrock"
-	Name     string                 `yaml:"name"`
+	Provider string                 `yaml:"provider"` // "openai", "anthropic", "gemini", "cohere", "ollama", etc.
+	Name     string                 `yaml:"name"`     // Deprecated: use "model" in Config instead
 	Config   map[string]interface{} `yaml:"config"`
 }
 

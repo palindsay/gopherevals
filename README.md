@@ -4,10 +4,11 @@ A production-ready GoLang framework for evaluating Large Language Models (LLMs) 
 
 ## Features
 
-- **Multiple LLM Provider Support**
-  - OpenAI and OpenAI-compatible APIs
-  - AWS Bedrock (via Converse API)
-  - Extensible interface for custom providers
+- **Comprehensive LLM Provider Support**
+  - **Cloud Providers**: OpenAI, Anthropic Claude, Google Gemini/Vertex AI, Cohere, HuggingFace Inference API, AWS Bedrock
+  - **Local Inference**: Ollama, vLLM, LocalAI, LM Studio, text-generation-webui  
+  - **OpenAI-compatible APIs** and extensible interface for custom providers
+  - **Unified configuration** through factory pattern with environment variable support
 
 - **Built-in Evaluators**
   - `JSONValidity`: Validates JSON output format
@@ -41,6 +42,161 @@ A production-ready GoLang framework for evaluating Large Language Models (LLMs) 
 
 ```bash
 go get github.com/gopherevals/gopherevals
+```
+
+## Supported Providers
+
+GopherEvals supports a comprehensive range of LLM providers through a unified configuration interface:
+
+### Cloud Providers
+
+| Provider | Configuration | Models |
+|----------|---------------|---------|
+| **OpenAI** | `provider: openai` | gpt-4, gpt-4-turbo, gpt-3.5-turbo |
+| **Anthropic** | `provider: anthropic` | claude-3-opus, claude-3-sonnet, claude-3-haiku |
+| **Google Gemini** | `provider: gemini` | gemini-pro, gemini-pro-vision |
+| **Vertex AI** | `provider: vertex` | gemini-pro (with project authentication) |
+| **Cohere** | `provider: cohere` | command, command-light |
+| **HuggingFace** | `provider: huggingface` | Any Inference API model |
+| **AWS Bedrock** | `provider: bedrock` | Claude, Titan, Jurassic models |
+
+### Local Inference Providers
+
+| Provider | Configuration | Description |
+|----------|---------------|-------------|
+| **Ollama** | `provider: ollama` | Local models (llama2, mistral, etc.) |
+| **vLLM** | `provider: vllm` | High-performance inference server |
+| **LocalAI** | `provider: localai` | OpenAI-compatible local inference |
+| **LM Studio** | `provider: lmstudio` | Local model hosting |
+| **text-generation-webui** | `provider: textgenwebui` | Web UI for local models |
+
+### Configuration Examples
+
+#### OpenAI Configuration
+```yaml
+model:
+  provider: openai
+  config:
+    api_key: ${OPENAI_API_KEY}
+    model: gpt-4
+    base_url: https://api.openai.com/v1  # Optional
+```
+
+#### Anthropic Claude Configuration  
+```yaml
+model:
+  provider: anthropic
+  config:
+    api_key: ${ANTHROPIC_API_KEY}
+    model: claude-3-sonnet-20240229
+    max_tokens: 1000
+```
+
+#### Ollama Local Configuration
+```yaml
+model:
+  provider: ollama
+  config:
+    base_url: http://localhost:11434
+    model: llama2  # Make sure model is pulled
+    temperature: 0.7
+```
+
+#### AWS Bedrock Configuration
+```yaml
+model:
+  provider: bedrock
+  config:
+    region: us-east-1
+    model: anthropic.claude-3-sonnet-20240229-v1:0
+    # Uses default AWS credentials or specify:
+    # access_key_id: ${AWS_ACCESS_KEY_ID}
+    # secret_access_key: ${AWS_SECRET_ACCESS_KEY}
+```
+
+See `examples/providers/` for complete configuration examples for all providers.
+
+## Provider Setup Guide
+
+### Getting Started with Cloud Providers
+
+#### 1. OpenAI (Recommended for beginners)
+```bash
+# Set your API key
+export OPENAI_API_KEY="sk-your-key-here"
+
+# Use in config
+model:
+  provider: openai
+  config:
+    api_key: ${OPENAI_API_KEY}
+    model: gpt-4
+```
+
+#### 2. Anthropic Claude
+```bash
+# Get API key from https://console.anthropic.com/
+export ANTHROPIC_API_KEY="your-key-here"
+
+# Use in config
+model:
+  provider: anthropic
+  config:
+    api_key: ${ANTHROPIC_API_KEY}
+    model: claude-3-sonnet-20240229
+```
+
+### Setting Up Local Inference
+
+#### 1. Ollama (Recommended for local development)
+```bash
+# Install Ollama
+curl -fsSL https://ollama.ai/install.sh | sh
+
+# Pull a model
+ollama pull llama2
+
+# Use in config
+model:
+  provider: ollama
+  config:
+    base_url: http://localhost:11434
+    model: llama2
+```
+
+#### 2. LocalAI (Docker)
+```bash
+# Start LocalAI with Docker
+docker run -p 8080:8080 --name localai -ti localai/localai:latest
+
+# Use in config
+model:
+  provider: localai
+  config:
+    base_url: http://localhost:8080
+    model: your-model-name
+```
+
+### Environment Variables Reference
+
+Set these environment variables before running evaluations:
+
+```bash
+# Cloud Provider API Keys
+export OPENAI_API_KEY="your-openai-key"
+export ANTHROPIC_API_KEY="your-anthropic-key"
+export GOOGLE_API_KEY="your-google-key"
+export COHERE_API_KEY="your-cohere-key"
+export HUGGINGFACE_API_KEY="your-hf-key"
+
+# AWS Credentials (for Bedrock)
+export AWS_REGION="us-east-1"
+export AWS_ACCESS_KEY_ID="your-access-key"
+export AWS_SECRET_ACCESS_KEY="your-secret-key"
+
+# Google Cloud (for Vertex AI)
+export GOOGLE_CLOUD_PROJECT="your-project-id"
+export GOOGLE_APPLICATION_CREDENTIALS="path/to/service-account.json"
 ```
 
 ## Quick Start

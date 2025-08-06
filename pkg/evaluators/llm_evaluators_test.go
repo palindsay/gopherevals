@@ -19,7 +19,7 @@ func (m *MockJudgeModel) Generate(ctx context.Context, prompt string) (string, e
 	if m.shouldError {
 		return "", errors.New("mock model error")
 	}
-	
+
 	for key, response := range m.responses {
 		if strings.Contains(prompt, key) {
 			return response, nil
@@ -106,15 +106,15 @@ func TestLLMJudgeEvaluatorBuildPrompt(t *testing.T) {
 
 	// Test basic prompt
 	prompt := evaluator.buildPrompt("input", "output", "", nil)
-	
+
 	if !strings.Contains(prompt, "Test rubric") {
 		t.Error("Expected prompt to contain rubric")
 	}
-	
+
 	if !strings.Contains(prompt, "Input: input") {
 		t.Error("Expected prompt to contain input")
 	}
-	
+
 	if !strings.Contains(prompt, "Output: output") {
 		t.Error("Expected prompt to contain output")
 	}
@@ -141,11 +141,11 @@ func TestLLMJudgeEvaluatorParseResponse(t *testing.T) {
 	// Test JSON response
 	response := `{"score": 4, "explanation": "Good job"}`
 	score, explanation := evaluator.parseResponse(response)
-	
+
 	if score != 4 {
 		t.Errorf("Expected score 4, got %d", score)
 	}
-	
+
 	if explanation != "Good job" {
 		t.Errorf("Expected explanation 'Good job', got '%s'", explanation)
 	}
@@ -153,11 +153,11 @@ func TestLLMJudgeEvaluatorParseResponse(t *testing.T) {
 	// Test fallback parsing
 	response = "Score: 3\nThis is okay."
 	score, explanation = evaluator.parseResponse(response)
-	
+
 	if score != 3 {
 		t.Errorf("Expected score 3, got %d", score)
 	}
-	
+
 	if explanation != response {
 		t.Error("Expected explanation to be full response for fallback")
 	}
@@ -165,7 +165,7 @@ func TestLLMJudgeEvaluatorParseResponse(t *testing.T) {
 	// Test default score
 	response = "No score found here"
 	score, _ = evaluator.parseResponse(response)
-	
+
 	if score != 1 { // Should default to minimum score
 		t.Errorf("Expected default score 1, got %d", score)
 	}
@@ -178,9 +178,9 @@ func TestLLMJudgeEvaluatorNormalizeScore(t *testing.T) {
 		input    int
 		expected float64
 	}{
-		{1, 0.0},   // min score
-		{3, 0.5},   // middle score
-		{5, 1.0},   // max score
+		{1, 0.0}, // min score
+		{3, 0.5}, // middle score
+		{5, 1.0}, // max score
 	}
 
 	for _, test := range tests {

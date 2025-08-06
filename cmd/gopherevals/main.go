@@ -7,8 +7,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/gopherevals/gopherevals/pkg/client/bedrock"
-	"github.com/gopherevals/gopherevals/pkg/client/openai"
+	"github.com/gopherevals/gopherevals/pkg/client"
 	"github.com/gopherevals/gopherevals/pkg/core"
 	"github.com/gopherevals/gopherevals/pkg/dataset"
 	"github.com/gopherevals/gopherevals/pkg/evaluate"
@@ -52,7 +51,7 @@ func parseArgs() (*cliArgs, error) {
 	// Handle global flags first
 	showVersion := false
 	showHelp := false
-	
+
 	// Check for version or help before full parsing
 	for _, arg := range os.Args[1:] {
 		if arg == "-version" || arg == "--version" {
@@ -64,18 +63,18 @@ func parseArgs() (*cliArgs, error) {
 			break
 		}
 	}
-	
+
 	if showVersion {
 		return &cliArgs{showVersion: true}, nil
 	}
-	
+
 	if showHelp || len(os.Args) < 2 {
 		return &cliArgs{showHelp: true}, nil
 	}
 
 	// Extract command
 	command := os.Args[1]
-	
+
 	// For "run" command, parse the flags from remaining arguments
 	if command == "run" {
 		// Create a new flag set for the run command
@@ -91,12 +90,12 @@ func parseArgs() (*cliArgs, error) {
 			fmt.Fprintf(os.Stderr, "  gopherevals run -c config.yaml\n")
 			fmt.Fprintf(os.Stderr, "  gopherevals run --config evaluation.yaml -v\n")
 		}
-		
+
 		configFile := runFlags.String("c", "", "Configuration file path (YAML)")
 		configPath := runFlags.String("config", "", "Configuration file path (YAML) - alias for -c")
 		verbose := runFlags.Bool("v", false, "Verbose output")
 		help := runFlags.Bool("h", false, "Show help for run command")
-		
+
 		// Parse flags starting from the second argument (after "run")
 		if err := runFlags.Parse(os.Args[2:]); err != nil {
 			if err == flag.ErrHelp {
@@ -104,17 +103,17 @@ func parseArgs() (*cliArgs, error) {
 			}
 			return nil, fmt.Errorf("failed to parse run command flags: %w", err)
 		}
-		
+
 		if *help {
 			return &cliArgs{showHelp: true, command: "run"}, nil
 		}
-		
+
 		// Determine config file path
 		cfgPath := *configFile
 		if cfgPath == "" {
 			cfgPath = *configPath
 		}
-		
+
 		return &cliArgs{
 			configFile: cfgPath,
 			verbose:    *verbose,
@@ -244,44 +243,86 @@ func initTracing(config core.TracingConfig) error {
 }
 
 func createModel(config core.ModelConfig) (core.Model, error) {
-	switch strings.ToLower(config.Provider) {
-	case "openai":
-		baseURL, _ := config.Config["base_url"].(string)
-		apiKey, _ := config.Config["api_key"].(string)
-
-		if apiKey == "" {
-			// Try environment variable
-			apiKey = os.Getenv("OPENAI_API_KEY")
-		}
-
-		// Check for mock credentials or explicit mock request
-		if apiKey == "mock-key" || strings.Contains(strings.ToLower(config.Name), "mock") {
-			return &MockModel{name: config.Name}, nil
-		}
-
-		if apiKey == "" {
-			return nil, fmt.Errorf("OpenAI API key required")
-		}
-
-		return openai.NewClient(baseURL, apiKey, config.Name), nil
-
-	case "bedrock":
-		region, _ := config.Config["region"].(string)
-		if region == "" {
-			region = os.Getenv("AWS_REGION")
-		}
-		if region == "" {
-			region = "us-east-1"
-		}
-
-		return bedrock.NewClient(region, config.Name)
-		
-	case "mock":
+	// Handle mock provider first
+	if strings.ToLower(config.Provider) == "mock" {
 		return &MockModel{name: config.Name}, nil
-
-	default:
-		return nil, fmt.Errorf("unsupported model provider: %s", config.Provider)
 	}
+
+	// Check for mock credentials or explicit mock request
+	if apiKey, ok := config.Config["api_key"].(string); ok && apiKey == "mock-key" {
+		return &MockModel{name: config.Name}, nil
+	}
+	if strings.Contains(strings.ToLower(config.Name), "mock") {
+		return &MockModel{name: config.Name}, nil
+	}
+
+	// Use the factory to create the client
+	factory := client.NewModelFactory()
+
+	// Merge legacy Name field into config if present
+	clientConfig := make(map[string]interface{})
+	for k, v := range config.Config {
+		clientConfig[k] = v
+	}
+
+	// Handle legacy Name field (deprecated)
+	if config.Name != "" && clientConfig["model"] == nil {
+		clientConfig["model"] = config.Name
+	}
+
+	// Set environment variable defaults
+	provider := strings.ToLower(config.Provider)
+	switch provider {
+	case "openai":
+		if clientConfig["api_key"] == nil {
+			if envKey := os.Getenv("OPENAI_API_KEY"); envKey != "" {
+				clientConfig["api_key"] = envKey
+			}
+		}
+	case "anthropic":
+		if clientConfig["api_key"] == nil {
+			if envKey := os.Getenv("ANTHROPIC_API_KEY"); envKey != "" {
+				clientConfig["api_key"] = envKey
+			}
+		}
+	case "gemini":
+		if clientConfig["api_key"] == nil {
+			if envKey := os.Getenv("GOOGLE_API_KEY"); envKey != "" {
+				clientConfig["api_key"] = envKey
+			}
+		}
+		if clientConfig["project_id"] == nil {
+			if envProject := os.Getenv("GOOGLE_CLOUD_PROJECT"); envProject != "" {
+				clientConfig["project_id"] = envProject
+			}
+		}
+	case "cohere":
+		if clientConfig["api_key"] == nil {
+			if envKey := os.Getenv("COHERE_API_KEY"); envKey != "" {
+				clientConfig["api_key"] = envKey
+			}
+		}
+	case "huggingface":
+		if clientConfig["api_key"] == nil {
+			if envKey := os.Getenv("HUGGINGFACE_API_KEY"); envKey != "" {
+				clientConfig["api_key"] = envKey
+			}
+		}
+	case "bedrock":
+		if clientConfig["region"] == nil {
+			if envRegion := os.Getenv("AWS_REGION"); envRegion != "" {
+				clientConfig["region"] = envRegion
+			} else {
+				clientConfig["region"] = "us-east-1"
+			}
+		}
+		// Handle legacy Name field for bedrock
+		if config.Name != "" && clientConfig["model"] == nil {
+			clientConfig["model"] = config.Name
+		}
+	}
+
+	return factory.CreateClient(provider, clientConfig)
 }
 
 // MockModel provides deterministic responses for testing
@@ -311,7 +352,7 @@ func (m *MockModel) GetModelName() string {
 func (m *MockModel) generateResponse(prompt string) string {
 	// Provide reasonable mock responses based on the input
 	lowerPrompt := strings.ToLower(prompt)
-	
+
 	// Math problems
 	if strings.Contains(lowerPrompt, "15 + 27") || strings.Contains(lowerPrompt, "15+27") {
 		return "42"
@@ -343,7 +384,7 @@ func (m *MockModel) generateResponse(prompt string) string {
 	if strings.Contains(lowerPrompt, "triangle has sides 3, 4, and 5") {
 		return "Yes"
 	}
-	
+
 	// JSON generation examples - be more specific
 	if strings.Contains(lowerPrompt, "json") {
 		if strings.Contains(lowerPrompt, "person") && (strings.Contains(lowerPrompt, "name") || strings.Contains(lowerPrompt, "age") || strings.Contains(lowerPrompt, "email")) {
@@ -379,7 +420,7 @@ func (m *MockModel) generateResponse(prompt string) string {
 		// Generic JSON request
 		return `{"message": "Hello World", "status": "success"}`
 	}
-	
+
 	// Default response for other prompts
 	return fmt.Sprintf("Mock response for: %s", strings.TrimSpace(prompt))
 }
@@ -428,7 +469,7 @@ func createEvaluator(config core.EvaluatorConfig, model core.Model) (core.Evalua
 	case "contains":
 		var required []string
 		var banned []string
-		
+
 		if reqInterface, ok := config.Config["required"]; ok {
 			if reqSlice, ok := reqInterface.([]interface{}); ok {
 				for _, item := range reqSlice {
@@ -438,7 +479,7 @@ func createEvaluator(config core.EvaluatorConfig, model core.Model) (core.Evalua
 				}
 			}
 		}
-		
+
 		if banInterface, ok := config.Config["banned"]; ok {
 			if banSlice, ok := banInterface.([]interface{}); ok {
 				for _, item := range banSlice {
@@ -448,7 +489,7 @@ func createEvaluator(config core.EvaluatorConfig, model core.Model) (core.Evalua
 				}
 			}
 		}
-		
+
 		return evaluators.NewContainsEvaluator(required, banned), nil
 
 	case "faithfulness":

@@ -14,6 +14,7 @@ examples/
 ├── 5_advanced_config/          # Complex configuration
 ├── 6_bedrock_integration/      # AWS Bedrock usage
 ├── 7_tracing_observability/    # OpenTelemetry integration
+├── providers/                  # Provider configuration examples
 └── datasets/                   # Sample datasets for examples
 ```
 
@@ -88,6 +89,13 @@ Navigate to any example directory and follow its README for specific instruction
 - Arize OpenInference conventions
 - Performance monitoring
 
+### Provider Examples (`providers/`)
+- **Cloud Providers**: OpenAI, Anthropic, Google Gemini/Vertex AI, Cohere, HuggingFace, AWS Bedrock
+- **Local Inference**: Ollama, vLLM, LocalAI, LM Studio, text-generation-webui
+- Configuration examples for all supported providers
+- Environment variable setup
+- Provider-specific features and requirements
+
 ## 🛠️ Development Workflow
 
 ### Testing Examples
@@ -115,9 +123,16 @@ cd examples/1_basic_cli
 
 ## 📖 Learning Path
 
-**Beginners**: Start with `1_basic_cli/` → `2_programmatic/`
+**Beginners**: Start with `1_basic_cli/` → `providers/` → `2_programmatic/`
 **Intermediate**: Try `3_custom_evaluators/` → `4_llm_as_judge/`
 **Advanced**: Explore `5_advanced_config/` → `6_bedrock_integration/` → `7_tracing_observability/`
+
+### Provider Selection Guide
+- **Start with**: OpenAI (easiest setup with API key)
+- **Local development**: Ollama (free, runs locally)
+- **Enterprise**: AWS Bedrock or Anthropic Claude  
+- **Cost-conscious**: LocalAI or LM Studio
+- **High performance**: vLLM for GPU-accelerated inference
 
 ## 🔗 Additional Resources
 

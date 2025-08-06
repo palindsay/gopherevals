@@ -33,6 +33,17 @@ import (
 	"github.com/gopherevals/gopherevals/pkg/core"
 )
 
+// Config holds configuration for the Bedrock client
+type Config struct {
+	Region          string `yaml:"region" json:"region"`
+	ModelID         string `yaml:"model" json:"model"`
+	MaxTokens       int    `yaml:"max_tokens" json:"max_tokens"`
+	Profile         string `yaml:"profile,omitempty" json:"profile,omitempty"`
+	AccessKeyID     string `yaml:"access_key_id,omitempty" json:"access_key_id,omitempty"`
+	SecretAccessKey string `yaml:"secret_access_key,omitempty" json:"secret_access_key,omitempty"`
+	SessionToken    string `yaml:"session_token,omitempty" json:"session_token,omitempty"`
+}
+
 // Client implements the Model interface for AWS Bedrock
 type Client struct {
 	client  *bedrockruntime.Client
@@ -56,6 +67,37 @@ func NewClient(region, modelID string) (*Client, error) {
 		modelID: modelID,
 		region:  region,
 	}, nil
+}
+
+// NewClientFromConfig creates a new Bedrock client from a Config struct
+func NewClientFromConfig(cfg Config) (*Client, error) {
+	awsConfigOpts := []func(*config.LoadOptions) error{
+		config.WithRegion(cfg.Region),
+	}
+
+	// Add profile if specified
+	if cfg.Profile != "" {
+		awsConfigOpts = append(awsConfigOpts, config.WithSharedConfigProfile(cfg.Profile))
+	}
+
+	// Load AWS configuration
+	awsCfg, err := config.LoadDefaultConfig(context.Background(), awsConfigOpts...)
+	if err != nil {
+		return nil, fmt.Errorf("failed to load AWS config: %w", err)
+	}
+
+	// Override credentials if provided explicitly
+	if cfg.AccessKeyID != "" && cfg.SecretAccessKey != "" {
+		awsCfg.Credentials = aws.CredentialsProviderFunc(func(ctx context.Context) (aws.Credentials, error) {
+			return aws.Credentials{
+				AccessKeyID:     cfg.AccessKeyID,
+				SecretAccessKey: cfg.SecretAccessKey,
+				SessionToken:    cfg.SessionToken,
+			}, nil
+		})
+	}
+
+	return NewClientWithConfig(awsCfg, cfg.ModelID), nil
 }
 
 // NewClientWithConfig creates a new Bedrock client with custom AWS config
@@ -200,47 +242,6 @@ type Usage struct {
 	InputTokens  int
 	OutputTokens int
 	TotalTokens  int
-}
-
-// Config represents Bedrock-specific configuration
-type Config struct {
-	Region          string `json:"region" yaml:"region"`
-	ModelID         string `json:"model_id" yaml:"model_id"`
-	Profile         string `json:"profile,omitempty" yaml:"profile,omitempty"`
-	AccessKeyID     string `json:"access_key_id,omitempty" yaml:"access_key_id,omitempty"`
-	SecretAccessKey string `json:"secret_access_key,omitempty" yaml:"secret_access_key,omitempty"`
-	SessionToken    string `json:"session_token,omitempty" yaml:"session_token,omitempty"`
-}
-
-// NewClientFromConfig creates a new Bedrock client from configuration
-func NewClientFromConfig(cfg Config) (*Client, error) {
-	awsConfigOpts := []func(*config.LoadOptions) error{
-		config.WithRegion(cfg.Region),
-	}
-
-	// Add profile if specified
-	if cfg.Profile != "" {
-		awsConfigOpts = append(awsConfigOpts, config.WithSharedConfigProfile(cfg.Profile))
-	}
-
-	// Load AWS configuration
-	awsCfg, err := config.LoadDefaultConfig(context.Background(), awsConfigOpts...)
-	if err != nil {
-		return nil, fmt.Errorf("failed to load AWS config: %w", err)
-	}
-
-	// Override credentials if provided explicitly
-	if cfg.AccessKeyID != "" && cfg.SecretAccessKey != "" {
-		awsCfg.Credentials = aws.CredentialsProviderFunc(func(ctx context.Context) (aws.Credentials, error) {
-			return aws.Credentials{
-				AccessKeyID:     cfg.AccessKeyID,
-				SecretAccessKey: cfg.SecretAccessKey,
-				SessionToken:    cfg.SessionToken,
-			}, nil
-		})
-	}
-
-	return NewClientWithConfig(awsCfg, cfg.ModelID), nil
 }
 
 // ToMap converts usage statistics to a map suitable for tracing and logging

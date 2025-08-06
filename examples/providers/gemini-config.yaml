@@ -1,0 +1,36 @@
+# GopherEvals Configuration for Google Gemini
+
+model:
+  provider: gemini
+  config:
+    api_key: ${GOOGLE_API_KEY}  # Set your API key in environment
+    model: gemini-pro
+    max_tokens: 1000
+    temperature: 0.9
+    top_p: 1.0
+    top_k: 1
+
+dataset:
+  path: ../dataset.jsonl
+  format: jsonl
+
+evaluators:
+  - name: JSONValidity
+    
+  - name: ExactMatch
+    config:
+      ignore_case: true
+      
+  - name: Length
+    config:
+      min_length: 1
+      max_length: 200
+
+output:
+  console: true
+  file: gemini_results.json
+  format: json
+
+tracing:
+  enabled: false
+  service_name: gopherevals-gemini

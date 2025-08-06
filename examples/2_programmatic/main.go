@@ -92,8 +92,8 @@ func basicUsageExample() {
 				ExpectedOutput: "15",
 			},
 			{
-				ID:             "test_3",
-				Input:          "Generate JSON with name field",
+				ID:    "test_3",
+				Input: "Generate JSON with name field",
 				Context: map[string]interface{}{
 					"format":         "json",
 					"required_field": "name",
@@ -149,22 +149,22 @@ func advancedWorkflowExample() {
 	models := map[string]core.Model{
 		"accurate": &SimpleMockModel{
 			responses: map[string]string{
-				"What is 15 + 27?": "42",
-				"Calculate 8 * 9":  "72",
+				"What is 15 + 27?":  "42",
+				"Calculate 8 * 9":   "72",
 				"What is 144 / 12?": "12",
 			},
 		},
 		"approximate": &SimpleMockModel{
 			responses: map[string]string{
-				"What is 15 + 27?": "42",
-				"Calculate 8 * 9":  "73", // Off by 1
+				"What is 15 + 27?":  "42",
+				"Calculate 8 * 9":   "73", // Off by 1
 				"What is 144 / 12?": "12",
 			},
 		},
 		"poor": &SimpleMockModel{
 			responses: map[string]string{
-				"What is 15 + 27?": "40", // Wrong
-				"Calculate 8 * 9":  "70", // Wrong
+				"What is 15 + 27?":  "40", // Wrong
+				"Calculate 8 * 9":   "70", // Wrong
 				"What is 144 / 12?": "10", // Wrong
 			},
 		},
@@ -213,30 +213,30 @@ func customDatasetExample() {
 
 	// Generate datasets for different domains
 	domains := []string{"math", "json", "text"}
-	
+
 	for _, domain := range domains {
 		dataset := createDomainDataset(domain)
-		
+
 		model := &SimpleMockModel{
 			responses: getResponsesForDomain(domain),
 		}
-		
+
 		evaluatorList := getEvaluatorsForDomain(domain)
-		
+
 		config := evaluate.DefaultRunConfig()
 		config.Verbose = false
 		config.OutputFile = fmt.Sprintf("domain_%s_results.json", domain)
-		
+
 		ctx := context.Background()
 		run, err := evaluate.Run(ctx, model, dataset, evaluatorList, config)
 		if err != nil {
 			log.Printf("Failed to evaluate %s domain: %v", domain, err)
 			continue
 		}
-		
-		fmt.Printf("   📚 %s domain: %d/%d passed\n", 
+
+		fmt.Printf("   📚 %s domain: %d/%d passed\n",
 			strings.Title(domain),
-			run.Summary.PassedTestCases, 
+			run.Summary.PassedTestCases,
 			run.Summary.TotalTestCases)
 	}
 }
@@ -298,7 +298,7 @@ func analyticsExample() {
 	// Load results from previous examples for analysis
 	resultFiles := []string{
 		"basic_programmatic_results.json",
-		"model_accurate_results.json", 
+		"model_accurate_results.json",
 		"domain_math_results.json",
 	}
 
