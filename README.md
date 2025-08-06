@@ -44,6 +44,143 @@ A production-ready GoLang framework for evaluating Large Language Models (LLMs) 
 go get github.com/gopherevals/gopherevals
 ```
 
+## Building from Source
+
+### Prerequisites
+
+- Go 1.21 or higher
+- Git
+- Make (optional but recommended)
+
+### Quick Start
+
+```bash
+# Clone the repository
+git clone https://github.com/gopherevals/gopherevals
+cd gopherevals
+
+# Build using Make (recommended)
+make all         # Clean, test, lint, and build
+make build       # Build the binary only
+make test        # Run all tests
+make coverage    # Generate test coverage report
+
+# Or build directly with Go
+go build -o gopherevals cmd/gopherevals/main.go
+```
+
+### Build Targets
+
+The project includes a comprehensive Makefile with the following targets:
+
+| Target | Description |
+|--------|-------------|
+| `make all` | Complete build pipeline (clean, deps, lint, test, build) |
+| `make build` | Build the main binary |
+| `make build-all` | Build for all platforms (Linux, macOS, Windows) |
+| `make test` | Run all tests |
+| `make coverage` | Generate test coverage report |
+| `make lint` | Run golangci-lint |
+| `make fmt` | Format code with gofmt |
+| `make examples` | Build all example programs |
+| `make run-example-1` | Run basic CLI example |
+| `make ci` | Run CI pipeline (deps, format check, lint, vet, test, coverage, build) |
+| `make docker-build` | Build Docker image |
+| `make clean` | Clean build artifacts |
+
+### Building Examples
+
+```bash
+# Build all examples
+make examples
+
+# Or use the dedicated script
+./scripts/build-examples.sh
+
+# Build and run specific example
+./scripts/build-examples.sh --run --example 1_basic_cli
+
+# Build and run all examples
+./scripts/build-examples.sh --run
+```
+
+### Running Tests
+
+```bash
+# Run all tests with race detection
+make test
+
+# Run with coverage
+make coverage
+
+# Run benchmarks
+make benchmark
+
+# Run short tests only
+make test-short
+
+# Run integration tests
+make test-integration
+```
+
+### Cross-Platform Builds
+
+```bash
+# Build for Linux
+make build-linux
+
+# Build for macOS (Intel and Apple Silicon)
+make build-darwin
+
+# Build for Windows
+make build-windows
+
+# Build for all platforms
+make build-all
+```
+
+### Development Workflow
+
+```bash
+# Install dependencies
+make deps
+
+# Format code
+make fmt
+
+# Run linter
+make lint
+
+# Run security scan
+make security
+
+# Check for outdated dependencies
+make deps-check
+
+# Run development server with hot reload (requires air)
+make dev
+```
+
+### CI/CD Integration
+
+```bash
+# Run full CI pipeline
+make ci
+
+# Create release artifacts
+make cd-release
+```
+
+### Docker Support
+
+```bash
+# Build Docker image
+make docker-build
+
+# Run in Docker
+make docker-run
+```
+
 ## Supported Providers
 
 GopherEvals supports a comprehensive range of LLM providers through a unified configuration interface:
