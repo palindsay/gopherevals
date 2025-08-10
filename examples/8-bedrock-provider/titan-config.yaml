@@ -1,0 +1,33 @@
+model:
+  provider: "bedrock"
+  config:
+    model: "amazon.titan-text-express-v1"
+    region: "us-east-1"
+    max_tokens: 2000  # Titan Express supports larger outputs
+    temperature: 0.5
+    top_p: 0.9
+
+dataset:
+  path: "../shared-data/conversation.jsonl" 
+  format: "jsonl"
+
+evaluators:
+  - name: "Length"
+    config:
+      min_length: 30
+      max_length: 1500
+  - name: "Contains"
+    config:
+      required: ["help", "information"]
+      banned: ["inappropriate", "harmful"]
+  - name: "ExecutionTime"
+    config:
+      max_duration: "20s"  # Titan can be slower
+
+output:
+  console: true
+  format: "json"
+  file: "titan-results.json"
+
+tracing:
+  enabled: false

@@ -52,7 +52,8 @@ help: ## Show this help message
 		awk 'BEGIN {FS = ":.*?## "}; {printf "  $(YELLOW)%-20s$(NC) %s\n", $$1, $$2}'
 	@echo ""
 	@echo "$(GREEN)Example workflows:$(NC)"
-	@echo "  make all              # Complete build pipeline"
+	@echo "  make install-tools   # First time setup - install dev tools"
+	@echo "  make all             # Complete build pipeline"
 	@echo "  make build           # Build the binary"
 	@echo "  make test            # Run all tests"
 	@echo "  make examples        # Build all examples"
@@ -142,10 +143,17 @@ lint: ## Run golangci-lint
 		echo "  curl -sSfL https://raw.githubusercontent.com/golangci/golangci-lint/master/install.sh | sh -s -- -b $$(go env GOPATH)/bin"; \
 	fi
 
-fmt: ## Format code with gofmt
+fmt: ## Format code with gofmt/gofumpt and organize imports
 	@echo "$(BLUE)Formatting code...$(NC)"
-	@$(GOFMT) -w -s .
-	@echo "$(GREEN)✓ Code formatted$(NC)"
+	@if command -v gofumpt >/dev/null 2>&1; then \
+		gofumpt -l -w .; \
+	else \
+		$(GOFMT) -w -s .; \
+	fi
+	@if command -v gci >/dev/null 2>&1; then \
+		gci write --skip-generated -s standard -s default -s "prefix(github.com/gopherevals/gopherevals)" .; \
+	fi
+	@echo "$(GREEN)✓ Code formatted and imports organized$(NC)"
 
 fmt-check: ## Check if code is formatted
 	@echo "$(BLUE)Checking code formatting...$(NC)"
@@ -180,6 +188,12 @@ security: ## Run security scan with gosec
 		echo "$(YELLOW)⚠ gosec not installed. Install with: go install github.com/securego/gosec/v2/cmd/gosec@latest$(NC)"; \
 	fi
 
+# Tool versions (installed globally to avoid polluting go.mod)
+GOLANGCI_LINT_VERSION := v1.64.8
+STATICCHECK_VERSION := v0.6.1
+GOFUMPT_VERSION := v0.7.0
+GCI_VERSION := v0.13.5
+
 # Dependency management
 deps: ## Download and verify dependencies
 	@echo "$(BLUE)Downloading dependencies...$(NC)"
@@ -193,6 +207,27 @@ deps-update: ## Update all dependencies
 	@$(GO) get -u ./...
 	@$(GOMOD) tidy
 	@echo "$(GREEN)✓ Dependencies updated$(NC)"
+
+# Development tools installation (separate from project dependencies)
+install-tools: ## Install development tools globally
+	@echo "$(BLUE)Installing development tools globally...$(NC)"
+	@echo "  Installing golangci-lint $(GOLANGCI_LINT_VERSION)..."
+	@curl -sSfL https://raw.githubusercontent.com/golangci/golangci-lint/master/install.sh | sh -s -- -b $$(go env GOPATH)/bin $(GOLANGCI_LINT_VERSION)
+	@echo "  Installing staticcheck $(STATICCHECK_VERSION)..."
+	@GOBIN=$$(go env GOPATH)/bin $(GO) install honnef.co/go/tools/cmd/staticcheck@$(STATICCHECK_VERSION)
+	@echo "  Installing gofumpt $(GOFUMPT_VERSION)..."
+	@GOBIN=$$(go env GOPATH)/bin $(GO) install mvdan.cc/gofumpt@$(GOFUMPT_VERSION)
+	@echo "  Installing gci $(GCI_VERSION)..."
+	@GOBIN=$$(go env GOPATH)/bin $(GO) install github.com/daixiang0/gci@$(GCI_VERSION)
+	@echo "$(GREEN)✓ Development tools installed successfully!$(NC)"
+	@echo "$(YELLOW)  Ensure $$(go env GOPATH)/bin is in your PATH$(NC)"
+
+check-tools: ## Check if development tools are installed
+	@echo "$(BLUE)Checking development tools...$(NC)"
+	@command -v golangci-lint >/dev/null 2>&1 && echo "$(GREEN)  ✓ golangci-lint installed$(NC)" || echo "$(RED)  ✗ golangci-lint not found$(NC)"
+	@command -v staticcheck >/dev/null 2>&1 && echo "$(GREEN)  ✓ staticcheck installed$(NC)" || echo "$(RED)  ✗ staticcheck not found$(NC)"
+	@command -v gofumpt >/dev/null 2>&1 && echo "$(GREEN)  ✓ gofumpt installed$(NC)" || echo "$(RED)  ✗ gofumpt not found$(NC)"
+	@command -v gci >/dev/null 2>&1 && echo "$(GREEN)  ✓ gci installed$(NC)" || echo "$(RED)  ✗ gci not found$(NC)"
 
 deps-check: ## Check for outdated dependencies
 	@echo "$(BLUE)Checking for outdated dependencies...$(NC)"
@@ -210,21 +245,39 @@ examples: ## Build all examples
 	done
 	@echo "$(GREEN)✓ All examples built$(NC)"
 
+test-examples: ## Test that all examples build cleanly
+	@echo "$(BLUE)Testing all examples...$(NC)"
+	@if [ -f scripts/test-examples.sh ]; then \
+		chmod +x scripts/test-examples.sh; \
+		./scripts/test-examples.sh; \
+	else \
+		echo "$(YELLOW)⚠ Example test script not found$(NC)"; \
+		$(MAKE) examples; \
+	fi
+
 run-example-1: build ## Run basic CLI example
 	@echo "$(BLUE)Running basic CLI example...$(NC)"
-	@cd $(EXAMPLES_DIR)/1_basic_cli && ../../$(BUILD_DIR)/$(BINARY_NAME) run -c config.yaml
+	@cd $(EXAMPLES_DIR)/1-basic-cli && ../../$(BUILD_DIR)/$(BINARY_NAME) run -c config.yaml
 
 run-example-2: ## Run programmatic example
 	@echo "$(BLUE)Running programmatic example...$(NC)"
-	@cd $(EXAMPLES_DIR)/2_programmatic && $(GORUN) main.go
+	@cd $(EXAMPLES_DIR)/2-programmatic && $(GORUN) main.go
 
 run-example-3: ## Run custom evaluators example
 	@echo "$(BLUE)Running custom evaluators example...$(NC)"
-	@cd $(EXAMPLES_DIR)/3_custom_evaluators && $(GORUN) main.go
+	@cd $(EXAMPLES_DIR)/5-custom-evaluators && $(GORUN) main.go
 
-run-example-4: ## Run LLM as judge example
-	@echo "$(BLUE)Running LLM as judge example...$(NC)"
-	@cd $(EXAMPLES_DIR)/4_llm_as_judge && $(GORUN) main.go
+run-example-4: ## Run built-in evaluators showcase
+	@echo "$(BLUE)Running built-in evaluators showcase...$(NC)"
+	@cd $(EXAMPLES_DIR)/4-built-in-evaluators && $(GORUN) main.go
+
+run-example-5: ## Run OpenAI provider example
+	@echo "$(BLUE)Running OpenAI provider example...$(NC)"
+	@cd $(EXAMPLES_DIR)/7-openai-provider && $(GORUN) main.go
+
+run-example-6: ## Run multiple providers example
+	@echo "$(BLUE)Running multiple providers example...$(NC)"
+	@cd $(EXAMPLES_DIR)/9-multiple-providers && $(GORUN) main.go
 
 # Docker targets
 docker-build: ## Build Docker image
@@ -282,7 +335,7 @@ info: ## Display project information
 	@echo "  Number of tests: $$(grep -r "func Test" --include="*.go" | wc -l)"
 
 # CI/CD targets
-ci: deps fmt-check lint vet test coverage-ci build ## Run CI pipeline
+ci: deps fmt-check lint vet test coverage-ci build test-examples ## Run CI pipeline
 
 cd-release: ## Create release artifacts
 	@echo "$(BLUE)Creating release artifacts...$(NC)"
