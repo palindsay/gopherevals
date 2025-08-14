@@ -37,6 +37,7 @@ Thumbs.db
 /gopherevals
 /main
 /simple_eval
+/build/
 
 # Coverage files
 coverage.out
