@@ -2,6 +2,7 @@ package observability
 
 import (
 	"context"
+	"sync"
 	"testing"
 	"time"
 
@@ -632,17 +633,31 @@ func TestAlertManager_MultipleConditions(t *testing.T) {
 		ActiveEvaluations:   60,     // Triggers system overload alert
 	}
 	
+	var mu sync.Mutex
 	var triggeredAlerts []Alert
 	callback := func(alert Alert) {
+		mu.Lock()
+		defer mu.Unlock()
 		triggeredAlerts = append(triggeredAlerts, alert)
 	}
 	manager.AddCallback(callback)
 	
 	manager.CheckAlerts(snapshot)
 	
-	// Give goroutines time to execute
-	time.Sleep(100 * time.Millisecond)
+	// Wait for alerts with timeout
+	deadline := time.Now().Add(2 * time.Second)
+	for time.Now().Before(deadline) {
+		mu.Lock()
+		count := len(triggeredAlerts)
+		mu.Unlock()
+		if count >= 5 {
+			break
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
 	
+	mu.Lock()
+	defer mu.Unlock()
 	if len(triggeredAlerts) != 5 {
 		t.Errorf("Expected 5 triggered alerts, got %d", len(triggeredAlerts))
 	}
